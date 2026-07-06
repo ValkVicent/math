@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Mercado de los Porcentajes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8ED;
+    --ink:#2E2A38;
+    --teal:#1B998B;
+    --teal-dark:#137266;
+    --coral:#F4623A;
+    --coral-dark:#D14A26;
+    --yellow:#FFC857;
+    --green:#3FA34D;
+    --red:#C1272D;
+    --paper:#FFFDF8;
+    --line:rgba(46,42,56,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--cream);
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:24px 14px 60px;
+  }
+  .wrap{width:100%;max-width:640px;}
+
+  /* ---------- bunting header ---------- */
+  .bunting{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin-bottom:2px;
+  }
+  .flag{
+    width:0; height:0;
+    border-left:14px solid transparent;
+    border-right:14px solid transparent;
+    border-top:20px solid var(--coral);
+  }
+  .flag:nth-child(2n){border-top-color:var(--teal);}
+  .flag:nth-child(3n){border-top-color:var(--yellow);}
+
+  header{
+    text-align:center;
+    margin-bottom:22px;
+  }
+  h1{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:800;
+    font-size:2.1rem;
+    margin:8px 0 4px;
+    color:var(--ink);
+  }
+  header p{
+    margin:0;
+    font-weight:600;
+    color:var(--ink);
+    opacity:0.7;
+    font-size:0.98rem;
+  }
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:18px;
+    padding:22px 22px 26px;
+    margin-bottom:18px;
+    box-shadow:0 3px 0 var(--line);
+  }
+  .card h2{
+    font-family:'Baloo 2',sans-serif;
+    font-size:1.25rem;
+    margin-top:0;
+  }
+  .trick-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:14px;
+  }
+  @media (max-width:480px){ .trick-grid{grid-template-columns:1fr;} }
+  .trick-box{
+    border-radius:14px;
+    padding:14px 16px;
+    font-weight:700;
+    font-size:0.95rem;
+    line-height:1.4;
+  }
+  .trick-box.mult{background:rgba(244,98,58,0.12); border:2px solid var(--coral);}
+  .trick-box.div{background:rgba(27,153,139,0.12); border:2px solid var(--teal);}
+  .trick-box span.op{
+    display:block;
+    font-family:'Baloo 2',sans-serif;
+    font-size:1.05rem;
+    margin-bottom:4px;
+  }
+  .trick-box.mult span.op{color:var(--coral-dark);}
+  .trick-box.div span.op{color:var(--teal-dark);}
+
+  .diff-row{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+  }
+  .diff-btn{
+    flex:1;
+    min-width:130px;
+    padding:12px;
+    border-radius:12px;
+    border:2px solid var(--line);
+    background:var(--cream);
+    font-family:'Nunito',sans-serif;
+    font-weight:800;
+    cursor:pointer;
+    font-size:0.95rem;
+  }
+  .diff-btn.active{
+    border-color:var(--ink);
+    background:var(--yellow);
+  }
+
+  .btn-primary{
+    display:block;
+    width:100%;
+    margin-top:18px;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:var(--ink);
+    color:var(--cream);
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.05rem;
+    cursor:pointer;
+  }
+  .btn-primary:active{transform:translateY(1px);}
+
+  /* ---------- game top bar ---------- */
+  .stat-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    font-family:'Baloo 2',sans-serif;
+  }
+  .stat{
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:12px;
+    padding:8px 14px;
+    font-size:0.95rem;
+    font-weight:700;
+  }
+  .jar{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .jar-coins{
+    display:flex;
+  }
+  .coin{
+    width:16px;height:16px;border-radius:50%;
+    background:var(--yellow);
+    border:2px solid var(--coral-dark);
+    margin-left:-6px;
+  }
+  .coin:first-child{margin-left:0;}
+
+  /* ---------- price tag ---------- */
+  .tag-hole-wrap{
+    display:flex;
+    justify-content:center;
+  }
+  .string{
+    width:2px;
+    height:18px;
+    background:var(--ink);
+    opacity:0.4;
+  }
+  .tag{
+    position:relative;
+    background:var(--yellow);
+    border:2px solid var(--ink);
+    border-radius:10px;
+    padding:26px 24px 22px;
+    margin-top:0;
+    transform:rotate(-1.2deg);
+    animation:sway 4.2s ease-in-out infinite;
+    transform-origin:top center;
+  }
+  @keyframes sway{
+    0%,100%{transform:rotate(-1.4deg);}
+    50%{transform:rotate(1.4deg);}
+  }
+  .tag::before{
+    content:"";
+    position:absolute;
+    top:-9px; left:50%;
+    transform:translateX(-50%);
+    width:12px;height:12px;
+    border-radius:50%;
+    background:var(--cream);
+    border:2px solid var(--ink);
+  }
+  .tag-context{
+    font-weight:800;
+    font-size:0.85rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--coral-dark);
+    margin-bottom:6px;
+  }
+  .tag-problem{
+    font-size:1.12rem;
+    font-weight:700;
+    line-height:1.45;
+    color:var(--ink);
+  }
+
+  /* ---------- operation choice ---------- */
+  .op-row{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+  }
+  .op-btn{
+    flex:1;
+    padding:16px 10px;
+    border-radius:14px;
+    border:2px solid var(--ink);
+    background:var(--paper);
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.05rem;
+    cursor:pointer;
+  }
+  .op-btn.mult:hover{background:rgba(244,98,58,0.15);}
+  .op-btn.div:hover{background:rgba(27,153,139,0.15);}
+  .op-btn:disabled{opacity:0.5;cursor:default;}
+  .op-btn.correct{background:var(--green);color:white;border-color:var(--green);}
+  .op-btn.wrong{background:var(--red);color:white;border-color:var(--red);}
+
+  .answer-row{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+    align-items:center;
+  }
+  .answer-row input{
+    flex:1;
+    padding:14px 12px;
+    font-family:'Space Mono',monospace;
+    font-size:1.15rem;
+    border-radius:12px;
+    border:2px solid var(--ink);
+    background:var(--cream);
+  }
+  .answer-row .unit{
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    font-size:1.1rem;
+  }
+  .answer-row button{
+    padding:14px 18px;
+    border:none;
+    border-radius:12px;
+    background:var(--teal);
+    color:white;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  .feedback{
+    margin-top:16px;
+    padding:14px 16px;
+    border-radius:12px;
+    font-weight:700;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.ok{background:rgba(63,163,77,0.15); color:var(--green); border:2px solid var(--green);}
+  .feedback.bad{background:rgba(193,39,45,0.12); color:var(--red); border:2px solid var(--red);}
+
+  .hint{
+    margin-top:10px;
+    font-size:0.9rem;
+    font-weight:700;
+    color:var(--coral-dark);
+    display:none;
+  }
+  .hint.show{display:block;}
+
+  .next-btn{
+    display:none;
+    margin-top:16px;
+  }
+  .next-btn.show{display:block;}
+
+  #screen-start, #screen-game, #screen-end{display:none;}
+  #screen-start.show, #screen-game.show, #screen-end.show{display:block;}
+
+  .summary-msg{
+    font-family:'Baloo 2',sans-serif;
+    font-size:1.4rem;
+    text-align:center;
+    margin:10px 0 4px;
+  }
+  .summary-score{
+    text-align:center;
+    font-family:'Space Mono',monospace;
+    font-size:2.4rem;
+    font-weight:700;
+    color:var(--teal-dark);
+    margin:6px 0 18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bunting">
+    <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+    <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+    <div class="flag"></div>
+  </div>
+  <header>
+    <h1>🛒 El Mercado de los Porcentajes</h1>
+    <p>Ayuda a los vendedores a calcular comisiones, descuentos y ventas</p>
+  </header>
+
+  <!-- ================= START SCREEN ================= -->
+  <div id="screen-start" class="show">
+    <div class="card">
+      <h2>El truco fácil</h2>
+      <p style="margin-top:0;font-weight:600;">Pregúntate: <strong>¿ya tengo la cantidad completa y quiero sacar una parte?</strong></p>
+      <div class="trick-grid">
+        <div class="trick-box mult">
+          <span class="op">✖️ Multiplicas</span>
+          Cuando ya tienes el total (la venta completa) y buscas la comisión, el descuento o la propina.
+        </div>
+        <div class="trick-box div">
+          <span class="op">➗ Divides</span>
+          Cuando tienes una parte (lo que ganaste o descontaron) y buscas el total o el porcentaje.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Elige tu nivel</h2>
+      <div class="diff-row">
+        <button class="diff-btn active" data-level="facil">🌱 Fácil</button>
+        <button class="diff-btn" data-level="dificil">🔥 Difícil</button>
+      </div>
+      <button class="btn-primary" id="btn-start">Comenzar a vender</button>
+    </div>
+  </div>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <div id="screen-game">
+    <div class="stat-bar">
+      <div class="stat">Pregunta <span id="q-num">1</span>/10</div>
+      <div class="stat jar">🏺 <span id="score-num">0</span> <div class="jar-coins" id="jar-coins"></div></div>
+    </div>
+
+    <div class="tag-hole-wrap"><div class="string"></div></div>
+    <div class="tag">
+      <div class="tag-context" id="tag-context">Comisión</div>
+      <div class="tag-problem" id="tag-problem">Cargando problema...</div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2 style="margin-bottom:2px;">Paso 1: ¿multiplicas o divides?</h2>
+      <div class="op-row">
+        <button class="op-btn mult" id="btn-mult">✖️ Multiplicar</button>
+        <button class="op-btn div" id="btn-div">➗ Dividir</button>
+      </div>
+      <div class="hint" id="op-hint"></div>
+
+      <div id="answer-block" style="display:none;">
+        <h2 style="margin-bottom:2px;margin-top:20px;">Paso 2: calcula la respuesta</h2>
+        <div class="answer-row">
+          <span class="unit" id="unit-prefix"></span>
+          <input type="number" id="answer-input" placeholder="Escribe tu respuesta" inputmode="decimal">
+          <span class="unit" id="unit-suffix"></span>
+          <button id="btn-check">Comprobar</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-primary next-btn" id="btn-next">Siguiente venta →</button>
+    </div>
+  </div>
+
+  <!-- ================= END SCREEN ================= -->
+  <div id="screen-end">
+    <div class="card">
+      <div class="summary-msg" id="end-msg">¡Buen trabajo!</div>
+      <div class="summary-score" id="end-score">0/10</div>
+      <button class="btn-primary" id="btn-again">Jugar otra vez</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var state = {
+    level: 'facil',
+    qIndex: 0,
+    total: 10,
+    score: 0,
+    current: null,
+    opChosen: null,
+    opCorrectDone: false
+  };
+
+  var items = ['una bicicleta','un televisor','una camisa','un teléfono','una computadora','un mueble','una moto','unos zapatos','una nevera','una guitarra'];
+  var names = ['Sofía','Carlos','Ana','Luis','María','Pedro','Valentina','Diego','Camila','Andrés'];
+  var contexts = ['comisión','descuento','propina','impuesto'];
+
+  // percent -> denominator of its clean fraction (percent/100 simplified)
+  var percentTable = {5:20, 10:10, 15:20, 20:5, 25:4, 50:2};
+  var percentKeys = Object.keys(percentTable).map(Number);
+
+  function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function makeCleanPair(level){
+    var percent = rand(percentKeys);
+    var denom = percentTable[percent];
+    var kMax = level === 'facil' ? 10 : 30;
+    var kMin = level === 'facil' ? 2 : 4;
+    var k = randInt(kMin, kMax);
+    var amount = denom * k;
+    var part = Math.round(amount * percent / 100);
+    return {percent: percent, amount: amount, part: part};
+  }
+
+  function buildProblem(level){
+    var type = rand(['mult','div_total','div_percent']);
+    var pair = makeCleanPair(level);
+    var name = rand(names);
+    var item = rand(items);
+    var ctx = rand(contexts);
+    var p;
+
+    if(type === 'mult'){
+      p = {
+        op: 'mult',
+        context: ctx.charAt(0).toUpperCase()+ctx.slice(1),
+        text: name+' vendió '+item+' por B/.'+pair.amount+' y recibe una '+ctx+' del '+pair.percent+'%. ¿Cuánto es la '+ctx+'?',
+        answer: pair.part,
+        unitPrefix: 'B/.',
+        unitSuffix: '',
+        hintWrong: 'Ya tienes el total de la venta (B/.'+pair.amount+') y buscas una parte de ese total: eso siempre se MULTIPLICA.'
+      };
+    } else if(type === 'div_total'){
+      p = {
+        op: 'div',
+        context: ctx.charAt(0).toUpperCase()+ctx.slice(1)+' → buscar el total',
+        text: name+' recibió B/.'+pair.part+' de '+ctx+'. La '+ctx+' es del '+pair.percent+'%. ¿Cuál fue el valor de la venta?',
+        answer: pair.amount,
+        unitPrefix: 'B/.',
+        unitSuffix: '',
+        hintWrong: 'Ya tienes una parte (B/.'+pair.part+') y quieres encontrar el total completo: eso siempre se DIVIDE.'
+      };
+    } else {
+      p = {
+        op: 'div',
+        context: ctx.charAt(0).toUpperCase()+ctx.slice(1)+' → buscar el %',
+        text: item.charAt(0).toUpperCase()+item.slice(1)+' cuesta B/.'+pair.amount+' y la '+ctx+' fue de B/.'+pair.part+'. ¿Qué porcentaje de '+ctx+' fue?',
+        answer: pair.percent,
+        unitPrefix: '',
+        unitSuffix: '%',
+        hintWrong: 'Tienes una parte (B/.'+pair.part+') y el total (B/.'+pair.amount+'), y quieres saber qué porcentaje representa: eso siempre se DIVIDE.'
+      };
+    }
+    return p;
+  }
+
+  function showScreen(id){
+    ['screen-start','screen-game','screen-end'].forEach(function(s){
+      document.getElementById(s).classList.toggle('show', s === id);
+    });
+  }
+
+  function renderJar(){
+    document.getElementById('score-num').textContent = state.score;
+    var jar = document.getElementById('jar-coins');
+    jar.innerHTML = '';
+    var coins = Math.min(state.score, 10);
+    for(var i=0;i<coins;i++){
+      var c = document.createElement('div');
+      c.className = 'coin';
+      jar.appendChild(c);
+    }
+  }
+
+  function loadQuestion(){
+    state.current = buildProblem(state.level);
+    state.opChosen = null;
+    state.opCorrectDone = false;
+
+    document.getElementById('q-num').textContent = state.qIndex + 1;
+    document.getElementById('tag-context').textContent = state.current.context;
+    document.getElementById('tag-problem').textContent = state.current.text;
+
+    var mb = document.getElementById('btn-mult');
+    var db = document.getElementById('btn-div');
+    [mb, db].forEach(function(b){
+      b.disabled = false;
+      b.classList.remove('correct','wrong');
+    });
+    document.getElementById('op-hint').classList.remove('show');
+    document.getElementById('answer-block').style.display = 'none';
+    document.getElementById('answer-input').value = '';
+    document.getElementById('unit-prefix').textContent = state.current.unitPrefix;
+    document.getElementById('unit-suffix').textContent = state.current.unitSuffix;
+    var fb = document.getElementById('feedback');
+    fb.classList.remove('show','ok','bad');
+    document.getElementById('btn-next').classList.remove('show');
+  }
+
+  function chooseOp(op){
+    if(state.opCorrectDone) return;
+    var mb = document.getElementById('btn-mult');
+    var db = document.getElementById('btn-div');
+    var correct = state.current.op;
+
+    if(op === correct){
+      (op === 'mult' ? mb : db).classList.add('correct');
+      mb.disabled = true; db.disabled = true;
+      state.opCorrectDone = true;
+      document.getElementById('op-hint').classList.remove('show');
+      document.getElementById('answer-block').style.display = 'block';
+      document.getElementById('answer-input').focus();
+    } else {
+      (op === 'mult' ? mb : db).classList.add('wrong');
+      var hint = document.getElementById('op-hint');
+      hint.textContent = '🤔 ' + state.current.hintWrong;
+      hint.classList.add('show');
+      setTimeout(function(){
+        (op === 'mult' ? mb : db).classList.remove('wrong');
+      }, 900);
+    }
+  }
+
+  function checkAnswer(){
+    var val = parseFloat(document.getElementById('answer-input').value);
+    var fb = document.getElementById('feedback');
+    if(isNaN(val)){
+      fb.textContent = 'Escribe un número antes de comprobar.';
+      fb.className = 'feedback show bad';
+      return;
+    }
+    var correctAns = state.current.answer;
+    var isRight = Math.abs(val - correctAns) < 0.51;
+
+    if(isRight){
+      state.score++;
+      fb.textContent = '✅ ¡Correcto! La respuesta es '+state.current.unitPrefix+correctAns+state.current.unitSuffix+'.';
+      fb.className = 'feedback show ok';
+    } else {
+      fb.textContent = '❌ Casi. La respuesta correcta era '+state.current.unitPrefix+correctAns+state.current.unitSuffix+'.';
+      fb.className = 'feedback show bad';
+    }
+    renderJar();
+    document.getElementById('btn-check').disabled = true;
+    document.getElementById('answer-input').disabled = true;
+    document.getElementById('btn-next').classList.add('show');
+  }
+
+  function nextQuestion(){
+    state.qIndex++;
+    document.getElementById('btn-check').disabled = false;
+    document.getElementById('answer-input').disabled = false;
+    if(state.qIndex >= state.total){
+      endGame();
+    } else {
+      loadQuestion();
+    }
+  }
+
+  function endGame(){
+    var msg = document.getElementById('end-msg');
+    var pct = state.score / state.total;
+    if(pct >= 0.9) msg.textContent = '🏆 ¡Eres un experto del mercado!';
+    else if(pct >= 0.6) msg.textContent = '🙌 ¡Buen trabajo, sigue practicando!';
+    else msg.textContent = '💪 ¡Vas mejorando, inténtalo de nuevo!';
+    document.getElementById('end-score').textContent = state.score + '/' + state.total;
+    showScreen('screen-end');
+  }
+
+  function startGame(){
+    state.qIndex = 0;
+    state.score = 0;
+    renderJar();
+    showScreen('screen-game');
+    loadQuestion();
+  }
+
+  // --- wiring ---
+  document.querySelectorAll('.diff-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.diff-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.level = btn.getAttribute('data-level');
+    });
+  });
+
+  document.getElementById('btn-start').addEventListener('click', startGame);
+  document.getElementById('btn-again').addEventListener('click', function(){
+    showScreen('screen-start');
+  });
+  document.getElementById('btn-mult').addEventListener('click', function(){ chooseOp('mult'); });
+  document.getElementById('btn-div').addEventListener('click', function(){ chooseOp('div'); });
+  document.getElementById('btn-check').addEventListener('click', checkAnswer);
+  document.getElementById('btn-next').addEventListener('click', nextQuestion);
+  document.getElementById('answer-input').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') checkAnswer();
+  });
+
+  showScreen('screen-start');
+})();
+</script>
+</body>
+</html>
