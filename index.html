@@ -303,6 +303,26 @@
   }
   .hint.show{display:block;}
 
+  .explain{
+    margin-top:10px;
+    padding:14px 16px;
+    border-radius:12px;
+    background:rgba(255,200,87,0.25);
+    border:2px dashed var(--coral-dark);
+    font-size:0.92rem;
+    line-height:1.5;
+    display:none;
+  }
+  .explain.show{display:block;}
+  .explain strong{color:var(--coral-dark);}
+  .explain .steps{
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    display:block;
+    margin-top:6px;
+    color:var(--ink);
+  }
+
   .next-btn{
     display:none;
     margin-top:16px;
@@ -381,7 +401,7 @@
   <!-- ================= GAME SCREEN ================= -->
   <div id="screen-game">
     <div class="stat-bar">
-      <div class="stat">Pregunta <span id="q-num">1</span>/10</div>
+      <div class="stat">Pregunta <span id="q-num">1</span>/<span id="q-total">15</span></div>
       <div class="stat jar">🏺 <span id="score-num">0</span> <div class="jar-coins" id="jar-coins"></div></div>
     </div>
 
@@ -410,6 +430,7 @@
       </div>
 
       <div class="feedback" id="feedback"></div>
+      <div class="explain" id="explain"></div>
       <button class="btn-primary next-btn" id="btn-next">Siguiente venta →</button>
     </div>
   </div>
@@ -432,7 +453,7 @@
   var state = {
     level: 'facil',
     qIndex: 0,
-    total: 10,
+    total: 15,
     score: 0,
     current: null,
     opChosen: null,
@@ -469,6 +490,8 @@
     var ctx = rand(contexts);
     var p;
 
+    var decimal = (pair.percent/100).toFixed(2);
+
     if(type === 'mult'){
       p = {
         op: 'mult',
@@ -477,7 +500,9 @@
         answer: pair.part,
         unitPrefix: 'B/.',
         unitSuffix: '',
-        hintWrong: 'Ya tienes el total de la venta (B/.'+pair.amount+') y buscas una parte de ese total: eso siempre se MULTIPLICA.'
+        hintWrong: 'Ya tienes el total de la venta (B/.'+pair.amount+') y buscas una parte de ese total: eso siempre se MULTIPLICA.',
+        explain: 'Ya tenías la cantidad completa (B/.'+pair.amount+') y buscabas una parte de ella, por eso se <strong>multiplica</strong>.'+
+          '<span class="steps">1) '+pair.percent+'% = '+decimal+'&nbsp;&nbsp; 2) '+pair.amount+' × '+decimal+' = '+pair.part+'</span>'
       };
     } else if(type === 'div_total'){
       p = {
@@ -487,7 +512,9 @@
         answer: pair.amount,
         unitPrefix: 'B/.',
         unitSuffix: '',
-        hintWrong: 'Ya tienes una parte (B/.'+pair.part+') y quieres encontrar el total completo: eso siempre se DIVIDE.'
+        hintWrong: 'Ya tienes una parte (B/.'+pair.part+') y quieres encontrar el total completo: eso siempre se DIVIDE.',
+        explain: 'Tenías una parte (B/.'+pair.part+') y buscabas el total completo, por eso se <strong>divide</strong>.'+
+          '<span class="steps">1) '+pair.percent+'% = '+decimal+'&nbsp;&nbsp; 2) '+pair.part+' ÷ '+decimal+' = '+pair.amount+'</span>'
       };
     } else {
       p = {
@@ -497,7 +524,9 @@
         answer: pair.percent,
         unitPrefix: '',
         unitSuffix: '%',
-        hintWrong: 'Tienes una parte (B/.'+pair.part+') y el total (B/.'+pair.amount+'), y quieres saber qué porcentaje representa: eso siempre se DIVIDE.'
+        hintWrong: 'Tienes una parte (B/.'+pair.part+') y el total (B/.'+pair.amount+'), y quieres saber qué porcentaje representa: eso siempre se DIVIDE.',
+        explain: 'Tenías la parte (B/.'+pair.part+') y el total (B/.'+pair.amount+'), y buscabas qué porcentaje representa, por eso se <strong>divide</strong>.'+
+          '<span class="steps">'+pair.part+' ÷ '+pair.amount+' = '+decimal+' = '+pair.percent+'%</span>'
       };
     }
     return p;
@@ -543,6 +572,9 @@
     document.getElementById('unit-suffix').textContent = state.current.unitSuffix;
     var fb = document.getElementById('feedback');
     fb.classList.remove('show','ok','bad');
+    var ex = document.getElementById('explain');
+    ex.classList.remove('show');
+    ex.innerHTML = '';
     document.getElementById('btn-next').classList.remove('show');
   }
 
@@ -581,13 +613,17 @@
     var correctAns = state.current.answer;
     var isRight = Math.abs(val - correctAns) < 0.51;
 
+    var ex = document.getElementById('explain');
     if(isRight){
       state.score++;
       fb.textContent = '✅ ¡Correcto! La respuesta es '+state.current.unitPrefix+correctAns+state.current.unitSuffix+'.';
       fb.className = 'feedback show ok';
+      ex.classList.remove('show');
     } else {
       fb.textContent = '❌ Casi. La respuesta correcta era '+state.current.unitPrefix+correctAns+state.current.unitSuffix+'.';
       fb.className = 'feedback show bad';
+      ex.innerHTML = '📘 ' + state.current.explain;
+      ex.classList.add('show');
     }
     renderJar();
     document.getElementById('btn-check').disabled = true;
@@ -619,6 +655,7 @@
   function startGame(){
     state.qIndex = 0;
     state.score = 0;
+    document.getElementById('q-total').textContent = state.total;
     renderJar();
     showScreen('screen-game');
     loadQuestion();
@@ -650,3 +687,4 @@
 </script>
 </body>
 </html>
+
